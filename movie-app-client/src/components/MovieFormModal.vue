@@ -35,22 +35,31 @@
           <input
             v-model.trim="form.imageUrl"
             type="url"
-            placeholder="https://... (jpg, png, webp, gif)"
+            placeholder="https://.../poster.jpg or .../clip.gif"
+            @input="onUrlInput"
           />
           <small class="muted">
-            Optional. Paste an image or GIF link. If empty, the card shows a fallback poster.
+            Use a direct image link ending in .jpg .png .webp .gif
           </small>
         </label>
 
         <div v-if="form.imageUrl" class="preview">
           <div class="preview-label">Preview</div>
+
+          <div v-if="!isDirectImage" class="msg bad">
+            This link is not a direct image file. Use a link ending in .jpg .png .webp .gif
+          </div>
+
           <img
+            v-else
             class="preview-img"
             :src="form.imageUrl"
             alt="Movie image preview"
             @error="onImgError"
+            @load="imgError = false"
           />
-          <div v-if="imgError" class="msg bad">Image failed to load. Check the URL.</div>
+
+          <div v-if="imgError" class="msg bad">Image failed to load. Try another direct link.</div>
         </div>
 
         <label class="field">
@@ -77,6 +86,21 @@ const props = defineProps({
   mode: { type: String, default: "create" },
   initial: { type: Object, default: null }
 });
+
+const imgError = ref(false);
+
+const isDirectImage = computed(() => {
+  const u = (form.imageUrl || "").toLowerCase().trim();
+  return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/.test(u);
+});
+
+function onUrlInput() {
+  imgError.value = false;
+}
+
+function onImgError() {
+  imgError.value = true;
+}
 
 const emit = defineEmits(["close", "submit"]);
 
